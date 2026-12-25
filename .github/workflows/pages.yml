@@ -13,7 +13,7 @@ on:
   workflow_dispatch:       # "Run workflow" button in the Actions tab
 
 permissions:
-  contents: read
+  contents: write   # commit the refreshed data/ back to main
   pages: write
   id-token: write
 
@@ -55,6 +55,19 @@ jobs:
             git checkout -- data/ site/data.json
             python scripts/export_site_data.py
           }
+
+      - name: Save the new results in the repo
+        # Pushes made with GITHUB_TOKEN do not trigger another workflow run.
+        run: |
+          git add data/ site/data.json
+          if git diff --cached --quiet; then
+            echo "No new results"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update results $(date -u +%Y-%m-%d)"
+            git push || echo "::warning::Could not push the updated data"
+          fi
 
       - uses: actions/upload-pages-artifact@v3
         with:

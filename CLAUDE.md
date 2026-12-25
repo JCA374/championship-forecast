@@ -24,7 +24,7 @@ fetches and exports the match data. Live at https://jca374.github.io/championshi
 | `scripts/evaluate.mjs` | Offline backtests behind the numbers in `docs/model.md` |
 | `core/config.py` | League constants, zones, `POINT_DEDUCTIONS` |
 | `core/data/sources.py` | football-data.co.uk results + odds; fixturedownload.com schedule; `TEAM_NAME_MAP` |
-| `.github/workflows/pages.yml` | Daily 05:00 UTC + on push: tests → fetch data → deploy `site/` to Pages |
+| `.github/workflows/pages.yml` | Daily 05:00 UTC + on push: tests → fetch data → commit new results to `main` → deploy `site/` to Pages |
 
 ## Commands
 
