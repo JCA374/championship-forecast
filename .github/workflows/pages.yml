@@ -59,10 +59,11 @@ jobs:
       - name: Save the new results in the repo
         # Pushes made with GITHUB_TOKEN do not trigger another workflow run.
         run: |
-          git add data/ site/data.json
-          if git diff --cached --quiet; then
+          # Only the CSVs count: site/data.json also changes its timestamp every run.
+          if git diff --quiet -- data/; then
             echo "No new results"
           else
+            git add data/ site/data.json
             git config user.name "github-actions[bot]"
             git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
             git commit -m "Update results $(date -u +%Y-%m-%d)"
