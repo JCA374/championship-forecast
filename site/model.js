@@ -225,7 +225,7 @@ const inSeason = (data, r) => r[0] >= data.seasonStart && r[5] === data.league;
 // Current league table (points include any deductions).
 export function currentTable(data) {
   const n = data.teams.length;
-  const t = Array.from({ length: n }, (_, i) => ({ played: 0, pts: -(data.deductions?.[i] ?? 0), gf: 0, ga: 0, w: 0, d: 0, l: 0 }));
+  const t = Array.from({ length: n }, (_, i) => ({ played: 0, pts: 0 - (data.deductions?.[i] ?? 0), gf: 0, ga: 0, w: 0, d: 0, l: 0 }));
   const active = new Set();
   for (const r of data.results) {
     if (!inSeason(data, r)) continue;

@@ -46,7 +46,7 @@ async function init() {
   $('#season-short').textContent = label;
   $('#meta').textContent =
     `Results up to ${fmtDate(lastResult, { day: 'numeric', month: 'long', year: 'numeric' })} · ` +
-    `${data.fixtures.length} matches left · data updated ${fmtDate(data.generated.slice(0, 10), { day: 'numeric', month: 'short' })}`;
+    `${data.fixtures.length} matches left · data checked ${fmtDate(data.generated.slice(0, 10), { day: 'numeric', month: 'short' })}`;
   overrides = readHash();
 
   forecaster.onmessage = ({ data: msg }) => {
@@ -210,14 +210,14 @@ function renderTable() {
       <td class="team"><button type="button" data-focus="${r.team}">${esc(name(r.team))}</button></td>
       <td class="form opt">${form(r.team)}</td>
       <td class="num dim opt">${r.played}</td>
-      <td class="num">${r.pts}${ded ? `<sup title="${ded} points deducted">−${ded}</sup>` : ''}</td>
       <td class="num dim opt">${gd > 0 ? '+' : ''}${gd}</td>
+      <td class="num">${r.pts}${ded ? `<sup title="${ded} points deducted">−${ded}</sup>` : ''}</td>
+      <td class="num"><b>${r.expectedPts.toFixed(1)}</b></td>
       <td class="range narrow-hide" data-team="${r.team}"><div class="range-track">
         <span class="rbar" style="left:${at(r.ptsLow)};width:calc(${at(r.ptsHigh)} - ${at(r.ptsLow)})"></span>
         <span class="rdot" style="left:${at(r.pts)}"></span>
         <span class="rtick" style="left:${at(r.expectedPts)}"></span>
       </div></td>
-      <td class="num"><b>${r.expectedPts.toFixed(1)}</b></td>
       ${probCell(Z.title(r), 'narrow-hide')}
       ${probCell(Z.top2(r), 'up narrow-hide')}
       ${probCell(Z.top6(r), 'po narrow-hide')}

@@ -83,16 +83,20 @@ test('season simulation: positions, promotion and relegation add up', () => {
   }
 });
 
+// The whole season as fixtures, so these tests also work once every game is played.
+const fullSeason = dataAsOf(data, null);
+
 test('rating uncertainty widens the points range', () => {
-  const sure = simulateSeason(data, model, { nSims: 3000, uncertainty: 0 });
-  const unsure = simulateSeason(data, model, { nSims: 3000, uncertainty: 1 });
+  const sure = simulateSeason(fullSeason, model, { nSims: 3000, uncertainty: 0 });
+  const unsure = simulateSeason(fullSeason, model, { nSims: 3000, uncertainty: 1 });
   const width = (rows) => rows.reduce((s, r) => s + r.ptsHigh - r.ptsLow, 0);
   assert.ok(width(unsure) > width(sure), `${width(unsure)} vs ${width(sure)}`);
 });
 
 test('a fixed home win always gives the home team 3 points', () => {
-  const [, h, a] = data.fixtures[0];
-  const one = { ...data, fixtures: [data.fixtures[0]] };
+  const fixture = fullSeason.fixtures[0];
+  const [, h, a] = fixture;
+  const one = { ...fullSeason, fixtures: [fixture] };
   const before = currentTable(one).table;
   const rows = simulateSeason(one, model, { nSims: 300, overrides: { 0: 'H' } });
   assert.equal(rows.find((r) => r.team === h).ptsLow, before[h].pts + 3);

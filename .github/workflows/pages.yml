@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -41,11 +42,6 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Tests
-        run: |
-          python -m pytest tests/ -m "not network" -q
-          node --test "tests/js/*.test.mjs"
-
       - name: Fetch latest data
         # If a source is down or the data fails its sanity checks, publish the
         # data already committed in the repo instead of failing the deploy.
@@ -56,8 +52,21 @@ jobs:
             python scripts/export_site_data.py
           }
 
+      - name: Tests (on the data about to be published)
+        run: |
+          python -m pytest tests/ -m "not network" -q
+          node --test "tests/js/*.test.mjs"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
       - name: Save the new results in the repo
-        # Pushes made with GITHUB_TOKEN do not trigger another workflow run.
+        # After the deploy, so a rejected push still publishes the fresh data but
+        # turns the run red. Pushes made with GITHUB_TOKEN do not start another run.
         run: |
           # Only the CSVs count: site/data.json also changes its timestamp every run.
           if git diff --quiet -- data/; then
@@ -67,12 +76,5 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
             git commit -m "Update results $(date -u +%Y-%m-%d)"
-            git push || echo "::warning::Could not push the updated data"
+            git push origin HEAD:main
           fi
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-      - id: deployment
-        uses: actions/deploy-pages@v4
